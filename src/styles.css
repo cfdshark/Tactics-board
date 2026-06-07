@@ -121,7 +121,7 @@ h2 {
 .section-heading,
 .opponent-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
@@ -136,6 +136,11 @@ h2 {
   margin-top: 4px;
   color: var(--text-muted);
   font-size: 0.84rem;
+}
+
+.toggle-copy {
+  min-width: 0;
+  max-width: calc(100% - 66px);
 }
 
 .field-label {
@@ -172,8 +177,10 @@ input:focus {
 .switch {
   position: relative;
   display: inline-flex;
+  flex: 0 0 54px;
   width: 54px;
   height: 30px;
+  margin-top: 1px;
 }
 
 .switch input {
@@ -450,17 +457,17 @@ input:focus {
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(255, 255, 255, 0.78);
   border-radius: 999px;
   background: #f7f7f1;
   cursor: grab;
   transform: translate(-50%, -50%);
   touch-action: none;
   box-shadow:
-    0 7px 16px rgba(0, 0, 0, 0.32),
-    0 0 0 2px rgba(255, 255, 255, 0.12);
+    0 10px 22px rgba(0, 0, 0, 0.36),
+    0 0 0 5px rgba(255, 255, 255, 0.16);
 }
 
 .ball-node:active {
@@ -516,6 +523,273 @@ input:focus {
   color: rgba(16, 19, 21, 0.7);
   font-size: 0.66rem;
   font-weight: 900;
+}
+
+/* ─── Animation panel ──────────────────────────────────────────────────── */
+
+.anim-section {
+  gap: 12px;
+}
+
+.anim-hint {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Speed row */
+.anim-speed-row {
+  display: grid;
+  gap: 6px;
+}
+
+.speed-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed-track input[type="range"] {
+  flex: 1;
+  min-height: unset;
+  height: 4px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  appearance: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.speed-track input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--home);
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.speed-track input[type="range"]:focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: 2px solid rgba(245, 200, 75, 0.5);
+  outline-offset: 4px;
+}
+
+.speed-value {
+  flex: 0 0 36px;
+  color: var(--home);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* Keyframe list */
+.keyframe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.keyframe-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.keyframe-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.keyframe-item.active {
+  border-color: rgba(245, 200, 75, 0.55);
+  background: rgba(245, 200, 75, 0.1);
+}
+
+.kf-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+
+.keyframe-item.active .kf-index {
+  background: var(--home);
+  color: #101315;
+}
+
+.kf-label {
+  flex: 1;
+  color: #dfeeda;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.kf-delete {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.kf-delete:hover {
+  background: rgba(240, 113, 103, 0.2);
+  color: var(--danger);
+}
+
+.kf-delete:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Progress bar */
+.anim-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.anim-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--home), #ffe27a);
+  transition: width 80ms linear;
+}
+
+/* Playback controls */
+.anim-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.anim-btn {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfeeda;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.anim-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.anim-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.play-btn {
+  flex: 2;
+  border-color: rgba(245, 200, 75, 0.35);
+  background: rgba(245, 200, 75, 0.1);
+  color: var(--home);
+}
+
+.play-btn:hover:not(:disabled) {
+  background: rgba(245, 200, 75, 0.18);
+  border-color: rgba(245, 200, 75, 0.55);
+}
+
+.play-btn.playing {
+  border-color: rgba(240, 113, 103, 0.45);
+  background: rgba(240, 113, 103, 0.12);
+  color: var(--danger);
+}
+
+.play-btn.playing:hover:not(:disabled) {
+  background: rgba(240, 113, 103, 0.22);
+}
+
+.stop-btn {
+  color: var(--text-muted);
+}
+
+/* Capture / clear row */
+.anim-capture-row {
+  display: flex;
+  gap: 8px;
+}
+
+.capture-btn {
+  flex: 1;
+  min-height: 40px;
+  border: 1px dashed rgba(245, 200, 75, 0.45);
+  border-radius: 7px;
+  background: rgba(245, 200, 75, 0.06);
+  color: var(--home);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.capture-btn:hover:not(:disabled) {
+  background: rgba(245, 200, 75, 0.13);
+  border-color: rgba(245, 200, 75, 0.7);
+}
+
+.capture-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.clear-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid rgba(240, 113, 103, 0.35);
+  border-radius: 7px;
+  background: rgba(240, 113, 103, 0.07);
+  color: var(--danger);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.clear-btn:hover:not(:disabled) {
+  background: rgba(240, 113, 103, 0.18);
+}
+
+.clear-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 @media (max-width: 900px) {

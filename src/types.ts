@@ -19,3 +19,12 @@ export interface PlayerNode extends FormationSlot {
   team: TeamSide;
   name: string;
 }
+
+export interface AnimationKeyframe {
+  id: string;
+  label: string;
+  homePlayers: PlayerNode[];
+  opponentPlayers: PlayerNode[];
+  ballPosition: { x: number; y: number };
+  ballEnabled: boolean;
+}
