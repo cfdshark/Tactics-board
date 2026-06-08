@@ -35,6 +35,40 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Ball' })).not.toBeInTheDocument();
   });
 
+  it('loads tutorial 1 as a ball-control animation preset', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Tutorial 1/i }));
+
+    expect(screen.getByRole('button', { name: 'Ball' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Keyframes' })).toBeInTheDocument();
+    expect(screen.getByText('Touch 1: Receive')).toBeInTheDocument();
+    expect(screen.getByText('Touch 4: Accelerate')).toBeInTheDocument();
+  });
+
+  it('loads tutorial 2 as a team build-up animation preset', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Tutorial 2/i }));
+
+    expect(screen.getByRole('button', { name: 'Ball' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Keyframes' })).toBeInTheDocument();
+    expect(screen.getByText('1. GK starts possession')).toBeInTheDocument();
+    expect(screen.getByText('4. Midfield receives')).toBeInTheDocument();
+    expect(screen.getByText('7. Striker finish')).toBeInTheDocument();
+  });
+
+  it('moves players between tutorial 2 keyframes', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Tutorial 2/i }));
+    expect(screen.getByRole('button', { name: 'Screen, DM' })).toHaveStyle({ left: '38%', top: '50%' });
+
+    fireEvent.click(screen.getByText('4. Midfield receives'));
+
+    expect(screen.getByRole('button', { name: 'Screen, DM' })).toHaveStyle({ left: '45%', top: '50%' });
+  });
+
   it('edits the selected player name', () => {
     render(<App />);
 

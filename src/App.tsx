@@ -17,6 +17,12 @@ function interpolatePlayers(from: PlayerNode[], to: PlayerNode[], t: number): Pl
   });
 }
 
+type TutorialId = 'ball-control-1' | 'team-build-up-2';
+type TutorialPlayerPositions = Partial<Record<number, { x: number; y: number }>>;
+type TutorialFrame = Pick<AnimationKeyframe, 'id' | 'label' | 'ballPosition'> & {
+  homePlayerPositions?: TutorialPlayerPositions;
+};
+
 // ─── App ─────────────────────────────────────────────────────────────────────
 
 function App() {
@@ -37,6 +43,7 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
   const [animSpeed, setAnimSpeed] = useState(1.5); // seconds per transition
+  const [activeTutorial, setActiveTutorial] = useState<TutorialId | null>(null);
 
   // Playback internals (refs so callbacks don't go stale)
   const rafRef = useRef<number | null>(null);
@@ -118,6 +125,7 @@ function App() {
   // ── Animation helpers ────────────────────────────────────────────────────
 
   function captureKeyframe() {
+    setActiveTutorial(null);
     const newFrame: AnimationKeyframe = {
       id: crypto.randomUUID(),
       label: `Frame ${keyframes.length + 1}`,
@@ -140,6 +148,7 @@ function App() {
     stopPlayback();
     setKeyframes([]);
     setCurrentFrameIndex(0);
+    setActiveTutorial(null);
   }
 
   function jumpToFrame(index: number) {
@@ -254,9 +263,146 @@ function App() {
     }
   }
 
+  function createTutorialFrames(frames: TutorialFrame[]): AnimationKeyframe[] {
+    return frames.map((frame) => ({
+      id: frame.id,
+      label: frame.label,
+      ballPosition: frame.ballPosition,
+      homePlayers: homePlayers.map((player) => ({
+        ...player,
+        ...(frame.homePlayerPositions?.[player.number] ?? {}),
+      })),
+      opponentPlayers: opponentPlayers.map((player) => ({ ...player })),
+      ballEnabled: true,
+    }));
+  }
+
+  function loadTutorial(tutorialId: TutorialId) {
+    stopPlayback();
+
+    const tutorialFrames = createTutorialFrames(
+      tutorialId === 'ball-control-1'
+        ? [
+            { id: 'tutorial-1-receive', label: 'Touch 1: Receive', ballPosition: { x: 42, y: 54 } },
+            { id: 'tutorial-1-cushion', label: 'Touch 2: Cushion', ballPosition: { x: 48, y: 49 } },
+            { id: 'tutorial-1-roll', label: 'Touch 3: Sole roll', ballPosition: { x: 54, y: 58 } },
+            { id: 'tutorial-1-accelerate', label: 'Touch 4: Accelerate', ballPosition: { x: 66, y: 43 } },
+          ]
+        : [
+            {
+              id: 'tutorial-2-gk',
+              label: '1. GK starts possession',
+              ballPosition: { x: 7, y: 50 },
+              homePlayerPositions: {
+                1: { x: 7, y: 50 },
+                4: { x: 20, y: 62 },
+                5: { x: 20, y: 38 },
+                6: { x: 38, y: 50 },
+              },
+            },
+            {
+              id: 'tutorial-2-rcb',
+              label: '2. Right defender receives',
+              ballPosition: { x: 24, y: 62 },
+              homePlayerPositions: {
+                1: { x: 10, y: 52 },
+                2: { x: 29, y: 82 },
+                4: { x: 24, y: 62 },
+                5: { x: 19, y: 38 },
+                6: { x: 39, y: 56 },
+                8: { x: 48, y: 68 },
+              },
+            },
+            {
+              id: 'tutorial-2-lcb',
+              label: '3. Left defender shares',
+              ballPosition: { x: 24, y: 38 },
+              homePlayerPositions: {
+                1: { x: 10, y: 48 },
+                3: { x: 29, y: 18 },
+                4: { x: 24, y: 62 },
+                5: { x: 24, y: 38 },
+                6: { x: 40, y: 44 },
+                10: { x: 48, y: 32 },
+              },
+            },
+            {
+              id: 'tutorial-2-midfield',
+              label: '4. Midfield receives',
+              ballPosition: { x: 45, y: 50 },
+              homePlayerPositions: {
+                4: { x: 27, y: 64 },
+                5: { x: 27, y: 36 },
+                6: { x: 45, y: 50 },
+                8: { x: 52, y: 64 },
+                10: { x: 52, y: 36 },
+                7: { x: 72, y: 78 },
+                11: { x: 72, y: 22 },
+              },
+            },
+            {
+              id: 'tutorial-2-right-wing',
+              label: '5. Right winger stretches',
+              ballPosition: { x: 75, y: 78 },
+              homePlayerPositions: {
+                6: { x: 48, y: 56 },
+                8: { x: 58, y: 68 },
+                10: { x: 56, y: 40 },
+                7: { x: 75, y: 78 },
+                9: { x: 78, y: 55 },
+                11: { x: 72, y: 24 },
+              },
+            },
+            {
+              id: 'tutorial-2-left-wing',
+              label: '6. Left winger combines',
+              ballPosition: { x: 75, y: 22 },
+              homePlayerPositions: {
+                6: { x: 48, y: 44 },
+                8: { x: 56, y: 60 },
+                10: { x: 58, y: 32 },
+                7: { x: 74, y: 76 },
+                9: { x: 78, y: 45 },
+                11: { x: 75, y: 22 },
+              },
+            },
+            {
+              id: 'tutorial-2-striker',
+              label: '7. Striker finish',
+              ballPosition: { x: 82, y: 50 },
+              homePlayerPositions: {
+                6: { x: 52, y: 50 },
+                8: { x: 62, y: 62 },
+                10: { x: 62, y: 38 },
+                7: { x: 78, y: 72 },
+                9: { x: 82, y: 50 },
+                11: { x: 78, y: 28 },
+              },
+            },
+          ],
+    );
+
+    setBallEnabled(true);
+    setBallPosition({ ...tutorialFrames[0].ballPosition });
+    setHomePlayers(tutorialFrames[0].homePlayers.map((player) => ({ ...player })));
+    setOpponentPlayers(tutorialFrames[0].opponentPlayers.map((player) => ({ ...player })));
+    setKeyframes(tutorialFrames);
+    setCurrentFrameIndex(0);
+    setAnimSpeed(tutorialId === 'ball-control-1' ? 0.8 : 1.1);
+    setActiveTutorial(tutorialId);
+  }
+
   // ── Render ───────────────────────────────────────────────────────────────
 
-  const modeLabel = isPlaying ? 'Playing ▶' : keyframes.length > 0 ? 'Animate' : 'Drag & edit';
+  const modeLabel = isPlaying
+    ? 'Playing ▶'
+    : activeTutorial === 'ball-control-1'
+      ? 'Tutorial 1'
+      : activeTutorial === 'team-build-up-2'
+        ? 'Tutorial 2'
+        : keyframes.length > 0
+          ? 'Animate'
+          : 'Drag & edit';
 
   return (
     <main className="app-shell">
@@ -382,6 +528,26 @@ function App() {
             <Clapperboard size={18} />
             <h2>Animation</h2>
           </div>
+
+          <button
+            className={`tutorial-btn ${activeTutorial === 'ball-control-1' ? 'active' : ''}`}
+            type="button"
+            onClick={() => loadTutorial('ball-control-1')}
+            disabled={isPlaying}
+          >
+            <Play size={15} />
+            Tutorial 1: First touch control
+          </button>
+
+          <button
+            className={`tutorial-btn ${activeTutorial === 'team-build-up-2' ? 'active' : ''}`}
+            type="button"
+            onClick={() => loadTutorial('team-build-up-2')}
+            disabled={isPlaying}
+          >
+            <Play size={15} />
+            Tutorial 2: GK to striker
+          </button>
 
           {/* Speed control */}
           <div className="anim-speed-row">
@@ -540,10 +706,31 @@ function App() {
             <div className="goal left-goal" />
             <div className="goal right-goal" />
 
+            {activeTutorial === 'ball-control-1' ? (
+              <div className="tutorial-path" aria-hidden="true">
+                <span className="touch-point touch-one" />
+                <span className="touch-point touch-two" />
+                <span className="touch-point touch-three" />
+                <span className="touch-point touch-four" />
+              </div>
+            ) : null}
+
+            {activeTutorial === 'team-build-up-2' ? (
+              <div className="tutorial-path tutorial-path-build-up" aria-hidden="true">
+                <span className="touch-point build-up-one" />
+                <span className="touch-point build-up-two" />
+                <span className="touch-point build-up-three" />
+                <span className="touch-point build-up-four" />
+                <span className="touch-point build-up-five" />
+                <span className="touch-point build-up-six" />
+                <span className="touch-point build-up-seven" />
+              </div>
+            ) : null}
+
             {ballEnabled ? (
               <button
                 aria-label="Ball"
-                className="ball-node"
+                className={`ball-node ${activeTutorial ? 'tutorial-ball' : ''}`}
                 type="button"
                 style={{ left: `${ballPosition.x}%`, top: `${ballPosition.y}%` }}
                 onPointerDown={handleBallPointerDown}

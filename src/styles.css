@@ -474,6 +474,114 @@ input:focus {
   cursor: grabbing;
 }
 
+.tutorial-ball {
+  animation: control-touch-pulse 820ms ease-in-out infinite alternate;
+}
+
+.tutorial-path {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.touch-point {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 6px rgba(85, 199, 255, 0.08);
+}
+
+.touch-point::after {
+  position: absolute;
+  inset: 9px;
+  border-radius: 999px;
+  background: rgba(85, 199, 255, 0.78);
+  content: "";
+}
+
+.touch-one {
+  left: 42%;
+  top: 54%;
+}
+
+.touch-two {
+  left: 48%;
+  top: 49%;
+}
+
+.touch-three {
+  left: 54%;
+  top: 58%;
+}
+
+.touch-four {
+  left: 66%;
+  top: 43%;
+  box-shadow:
+    0 0 0 6px rgba(85, 199, 255, 0.08),
+    0 0 22px rgba(245, 200, 75, 0.26);
+}
+
+.tutorial-path-build-up .touch-point::after {
+  background: rgba(245, 200, 75, 0.82);
+}
+
+.build-up-one {
+  left: 7%;
+  top: 50%;
+}
+
+.build-up-two {
+  left: 20%;
+  top: 60%;
+}
+
+.build-up-three {
+  left: 20%;
+  top: 40%;
+}
+
+.build-up-four {
+  left: 40%;
+  top: 50%;
+}
+
+.build-up-five {
+  left: 72%;
+  top: 82%;
+}
+
+.build-up-six {
+  left: 72%;
+  top: 18%;
+}
+
+.build-up-seven {
+  left: 80%;
+  top: 50%;
+  box-shadow:
+    0 0 0 6px rgba(85, 199, 255, 0.08),
+    0 0 22px rgba(245, 200, 75, 0.3);
+}
+
+@keyframes control-touch-pulse {
+  from {
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.36),
+      0 0 0 5px rgba(255, 255, 255, 0.16);
+  }
+  to {
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.42),
+      0 0 0 8px rgba(85, 199, 255, 0.2);
+  }
+}
+
 .player-node:active {
   cursor: grabbing;
 }
@@ -535,6 +643,35 @@ input:focus {
   color: var(--text-muted);
   font-size: 0.82rem;
   line-height: 1.5;
+}
+
+.tutorial-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px solid rgba(85, 199, 255, 0.32);
+  border-radius: 7px;
+  background: rgba(85, 199, 255, 0.08);
+  color: #d9f3ff;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 900;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.tutorial-btn:hover:not(:disabled),
+.tutorial-btn.active {
+  border-color: rgba(85, 199, 255, 0.62);
+  background: rgba(85, 199, 255, 0.18);
+}
+
+.tutorial-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Speed row */
