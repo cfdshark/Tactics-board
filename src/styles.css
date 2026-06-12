@@ -505,26 +505,31 @@ input:focus {
 }
 
 .touch-one {
-  left: 42%;
-  top: 54%;
+  left: 49%;
+  top: 51%;
 }
 
 .touch-two {
-  left: 48%;
-  top: 49%;
+  left: 59%;
+  top: 51%;
 }
 
 .touch-three {
-  left: 54%;
-  top: 58%;
+  left: 67%;
+  top: 53%;
 }
 
 .touch-four {
-  left: 66%;
-  top: 43%;
+  left: 70%;
+  top: 49%;
+}
+
+.touch-five {
+  left: 82%;
+  top: 76%;
   box-shadow:
     0 0 0 6px rgba(85, 199, 255, 0.08),
-    0 0 22px rgba(245, 200, 75, 0.26);
+    0 0 26px rgba(245, 200, 75, 0.32);
 }
 
 .tutorial-path-build-up .touch-point::after {

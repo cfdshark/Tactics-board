@@ -283,10 +283,93 @@ function App() {
     const tutorialFrames = createTutorialFrames(
       tutorialId === 'ball-control-1'
         ? [
-            { id: 'tutorial-1-receive', label: 'Touch 1: Receive', ballPosition: { x: 42, y: 54 } },
-            { id: 'tutorial-1-cushion', label: 'Touch 2: Cushion', ballPosition: { x: 48, y: 49 } },
-            { id: 'tutorial-1-roll', label: 'Touch 3: Sole roll', ballPosition: { x: 54, y: 58 } },
-            { id: 'tutorial-1-accelerate', label: 'Touch 4: Accelerate', ballPosition: { x: 66, y: 43 } },
+            // ── Frame 1: Ready position ──────────────────────────────────────
+            {
+              id: 'bc1-ready',
+              label: '1 · Ready position',
+              ballPosition: { x: 49, y: 51 },
+              homePlayerPositions: {
+                // CM holds the ball in midfield
+                6:  { x: 49, y: 51 },
+                // Striker (receiver) drops slightly to create space
+                9:  { x: 66, y: 50 },
+                // Wingers hold width
+                7:  { x: 68, y: 78 },
+                11: { x: 68, y: 22 },
+                // Support midfielders are compact
+                8:  { x: 52, y: 65 },
+                10: { x: 52, y: 35 },
+              },
+            },
+            // ── Frame 2: Pass played ─────────────────────────────────────────
+            {
+              id: 'bc1-pass',
+              label: '2 · CM plays the pass',
+              ballPosition: { x: 59, y: 51 },
+              homePlayerPositions: {
+                // CM follows pass with body weight
+                6:  { x: 50, y: 52 },
+                // Striker opens his body sideways to receive across
+                9:  { x: 67, y: 50 },
+                // Wingers start diagonal runs
+                7:  { x: 72, y: 76 },
+                11: { x: 72, y: 24 },
+                // Box-to-box mid tracks up
+                8:  { x: 56, y: 64 },
+                10: { x: 56, y: 36 },
+              },
+            },
+            // ── Frame 3: First touch (cushion) ───────────────────────────────
+            {
+              id: 'bc1-touch',
+              label: '3 · Soft first touch (inside foot)',
+              ballPosition: { x: 67, y: 53 },
+              homePlayerPositions: {
+                // CM continues run to offer return option
+                6:  { x: 53, y: 52 },
+                // Striker cushions ball to his weaker side — creates angle
+                9:  { x: 67, y: 50 },
+                // Winger accelerates run in behind
+                7:  { x: 77, y: 78 },
+                11: { x: 75, y: 22 },
+                8:  { x: 59, y: 63 },
+                10: { x: 59, y: 37 },
+              },
+            },
+            // ── Frame 4: Shoulder drop & turn ────────────────────────────────
+            {
+              id: 'bc1-turn',
+              label: '4 · Shoulder drop — check & turn',
+              ballPosition: { x: 70, y: 49 },
+              homePlayerPositions: {
+                // CM overruns slightly, becomes a passing option left
+                6:  { x: 55, y: 53 },
+                // Striker has turned — ball tucked to strong foot
+                9:  { x: 70, y: 49 },
+                // Winger is now in behind the defensive line
+                7:  { x: 82, y: 76 },
+                11: { x: 80, y: 22 },
+                8:  { x: 63, y: 62 },
+                10: { x: 62, y: 38 },
+              },
+            },
+            // ── Frame 5: Drive into space ─────────────────────────────────────
+            {
+              id: 'bc1-drive',
+              label: '5 · Drive — play winger in behind',
+              ballPosition: { x: 82, y: 76 },
+              homePlayerPositions: {
+                // CM is support passing option
+                6:  { x: 58, y: 54 },
+                // Striker has played the ball and continues run
+                9:  { x: 77, y: 50 },
+                // Winger receives ball in behind — goal threat
+                7:  { x: 84, y: 76 },
+                11: { x: 82, y: 24 },
+                8:  { x: 67, y: 60 },
+                10: { x: 66, y: 40 },
+              },
+            },
           ]
         : [
             {
@@ -388,7 +471,7 @@ function App() {
     setOpponentPlayers(tutorialFrames[0].opponentPlayers.map((player) => ({ ...player })));
     setKeyframes(tutorialFrames);
     setCurrentFrameIndex(0);
-    setAnimSpeed(tutorialId === 'ball-control-1' ? 0.8 : 1.1);
+    setAnimSpeed(tutorialId === 'ball-control-1' ? 1.0 : 1.1);
     setActiveTutorial(tutorialId);
   }
 
@@ -712,6 +795,7 @@ function App() {
                 <span className="touch-point touch-two" />
                 <span className="touch-point touch-three" />
                 <span className="touch-point touch-four" />
+                <span className="touch-point touch-five" />
               </div>
             ) : null}
 
